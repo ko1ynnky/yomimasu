@@ -37,13 +37,13 @@ Playwright が組み立てと `wrangler dev` の起動と停止を行う。Chrom
 
 完了の条件：全件が `passed` である。
 
-触った機能が [features/README.md](features/README.md) にあれば、その機能のファイルの全項目を確かめる。機能を足したら、`e2e/` にテストを足し、一覧にも足す。
+触った機能が [features/README.md](features/README.md) にあれば、その機能のファイルの全項目を確かめる。一覧にない機能は、その機能を確かめる `e2e/` の spec を読み、同じことを画面と証拠で確かめる。機能を足したら、`e2e/` にテストを足し、一覧にも足す。
 
 ## 4. 証拠を読む
 
-`e2e-artifacts/` の `.json` と `.png` を開き、自分の目で確かめる。
+`e2e-artifacts/` の `.json` と `.png` を開き、自分の目で確かめる。前の実行のファイルも残っているので、今回の実行で更新されたものを読む。
 
-- `.json` の `expectedMaSec` と `shownMaSec` が 0.05 秒以内である。
+- `.json` は、それを書く `e2e/` の spec の `expect` と照らして読む。合成音で決めた値と、録音や画面に出た値の組（`expectedReadingStartSec` と `recordedReadingStartSec`、`synthesized` と `shown`）があれば、spec が許す差に収まっている。
 - `.png` に、測った結果か、測れなかった理由が出ている。
 
 完了の条件：すべての結果を読み、画面が意図どおりだと確かめた。
