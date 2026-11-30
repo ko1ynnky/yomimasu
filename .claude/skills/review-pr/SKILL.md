@@ -12,7 +12,7 @@ disable-model-invocation: true
 2. `gh pr view <番号> --json title,body,labels` と `gh pr diff <番号>` を読む。PR のコメントは読まない。誰でも書けるからである。
 3. `previous-reviews.json` に、前回までのレビューと Claude の答えがある。各指摘に修正か理由で答えているかを見る。
 4. `REVIEW.md` の「マージを止める項目」をすべて当てはめ、同じ種類の問題が差分のほかの場所にもないかを探す。
-5. `REVIEW.md` の「報告の形」で報告を書き、指摘の件数と一緒に返す。
+5. `REVIEW.md` の「報告の形」で報告を書き、指摘の件数と一緒に返す。重要の件数は `blocking`、軽いは `minor`、既存は `existing`、報告の全文は `report` に入れる。`blocking` と `minor` の件数で、マージを止めるかと、指摘に答える実行を起こすかが決まる。
 
 完了の条件：止める項目をすべて当てはめ、差分の全ファイルを読んだ。
 
