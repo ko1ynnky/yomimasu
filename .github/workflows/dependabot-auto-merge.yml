@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   auto-merge:
-    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
+    # github-actions の更新の PR では、更新した Action が書き込みの権限で動くので、job ごと動かさない。
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'dependabot/npm_and_yarn/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
