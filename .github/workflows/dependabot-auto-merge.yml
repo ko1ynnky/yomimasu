@@ -1,0 +1,72 @@
+name: dependabot-auto-merge
+
+# Dependabot の npm の minor と patch の PR に自動マージを付ける。AI の利用枠は使わない。
+# マージは ci.yml の必須の検査が通るのを GitHub が待つ。検査が落ちれば PR は開いたまま残る。
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # 0.x の minor は互換を壊せるので、版が 1 より前の依存は人が見る。major と github-actions も人が見る。
+      - id: decide
+        name: 自動マージの対象か決める
+        env:
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          PREVIOUS: ${{ steps.meta.outputs.previous-version }}
+        run: |
+          merge=false
+          if [[ $ECOSYSTEM == npm_and_yarn && $PREVIOUS != 0.* ]]; then
+            case $UPDATE_TYPE in
+              version-update:semver-patch | version-update:semver-minor) merge=true ;;
+            esac
+          fi
+          echo "ecosystem=$ECOSYSTEM update=$UPDATE_TYPE previous=$PREVIOUS merge=$merge"
+          echo "merge=$merge" >>"$GITHUB_OUTPUT"
+
+      - name: 自動マージを有効にする
+        if: ${{ steps.decide.outputs.merge == 'true' }}
+        run: gh pr merge "$PR" --auto --squash
+
+      # GITHUB_TOKEN のマージは push の実行を作らないので、review.yml の after-merge と同じく main の ci.yml を起こす。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.decide.outputs.merge == 'true' }}
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: マージを待って後始末をする
+        if: ${{ steps.decide.outputs.merge == 'true' }}
+        timeout-minutes: 17
+        env:
+          SCAN_BASE: ${{ github.event.pull_request.base.sha }}
+        run: bash .github/scripts/after-merge.sh
+
+      - name: 失敗したら人に渡す
+        if: ${{ failure() }}
+        run: gh pr edit "$PR" --add-label needs-human
