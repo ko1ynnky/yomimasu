@@ -222,7 +222,7 @@ function withoutWoReading(card: Card): Card {
   };
 }
 
-export function poemHtml(card: Card, cards: readonly Card[]): string {
+function poemHtml(card: Card): string {
   const { kami, shimo } = pairLines([withoutWoReading(card)], { shimo: card.no, kami: card.no });
   return [...kami, ...shimo].map((line, i) => `<div class="ln${i === kami.length ? ' break' : ''}">${lineHtml(line)}</div>`).join('');
 }
@@ -283,7 +283,7 @@ export function cardPage(card: Card, cards: readonly Card[], advice: readonly Ad
   const wordsHtml = words.map((a) => `<div><p>${escapeHtml(a.text)}。 ${markHtml(adviceSourceMark(a.kind, a.source))}</p></div>`).join('');
   const article = [
     '<article class="karuta-page">',
-    `<div class="card poem"><div class="tate">${poemHtml(card, cards)}</div><aside><div><small>${card.kimariji ? '決まり字' : '1枚目の前に読む歌'}</small><div class="kim">${escapeHtml(name)}</div></div></aside></div>`,
+    `<div class="card poem"><div class="tate">${poemHtml(card)}</div><aside><div><small>${card.kimariji ? '決まり字' : '1枚目の前に読む歌'}</small><div class="kim">${escapeHtml(name)}</div></div></aside></div>`,
     ...(poemSource ? [`<p class="src">${escapeHtml(poemSource)}</p>`] : []),
     playHtml(card),
     ...pointsSectionHtml(card, cards),
