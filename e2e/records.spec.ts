@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { chromium, expect, test, type Page } from '@playwright/test';
 import { definition } from '../.claude/skills/yomimasu/scripts/definition.ts';
 import { standardReading, synthesize, type ReadingPlan } from '../test/support/synth.ts';
 import { encodeWav } from '../test/support/wav.ts';
