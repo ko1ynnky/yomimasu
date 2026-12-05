@@ -150,8 +150,6 @@ export function sameStartLine(card: Card, cards: readonly Card[]): string | null
 
 // 発音
 
-type Spot = { phrase: number; at: number };
-
 // 字を指すときは、その字を含む語で示す。漢字の語には仮名を添える。
 // 1字の助詞と、漢字のすぐ後ろに続く仮名（逢ふ、別れては）は、前の語と続けて示す。
 function wordAt(phrase: Phrase, at: number): string {
