@@ -33,21 +33,20 @@ jobs:
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
-      # 0.x の minor は互換を壊せるので、版が 1 より前の依存は人が見る。major と github-actions も人が見る。
+      # 0.x の minor は互換を壊せるので、版が 1 より前の依存は人が見る。major も人が見る。
+      # まとめた PR では previous-version と update-type が1件分しか表さないので、更新したすべての依存を見る。
       - id: decide
         name: 自動マージの対象か決める
         env:
-          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
-          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
-          PREVIOUS: ${{ steps.meta.outputs.previous-version }}
+          DEPENDENCIES: ${{ steps.meta.outputs.updated-dependencies-json }}
         run: |
-          merge=false
-          if [[ $ECOSYSTEM == npm_and_yarn && $PREVIOUS != 0.* ]]; then
-            case $UPDATE_TYPE in
-              version-update:semver-patch | version-update:semver-minor) merge=true ;;
-            esac
-          fi
-          echo "ecosystem=$ECOSYSTEM update=$UPDATE_TYPE previous=$PREVIOUS merge=$merge"
+          merge=$(jq -r '
+            if type == "array" and length > 0
+               and all(.[]; (.updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor")
+                             and ((.prevVersion // "0.") | startswith("0.") | not))
+            then "true" else "false" end' <<<"${DEPENDENCIES:-[]}")
+          jq -r '.[]? | "\(.dependencyName) \(.prevVersion) -> \(.newVersion) \(.updateType)"' <<<"${DEPENDENCIES:-[]}"
+          echo "merge=$merge"
           echo "merge=$merge" >>"$GITHUB_OUTPUT"
 
       - name: 自動マージを有効にする
