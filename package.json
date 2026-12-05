@@ -26,6 +26,6 @@
     "marked": "18.1.2",
     "typescript": "7.0.2",
     "vite": "8.4.1",
-    "wrangler": "4.156.1"
+    "wrangler": "4.171.0"
   }
 }
