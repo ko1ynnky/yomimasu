@@ -67,6 +67,10 @@ jobs:
           SCAN_BASE: ${{ github.event.pull_request.base.sha }}
         run: bash .github/scripts/after-merge.sh
 
+      # 待つあいだにマージされないと、後で検査をやり直して通ったときに、main の ci.yml を起こさないままマージされる。
+      # 自動マージを外して人に渡す。Dependabot が PR を作り直すと、この Workflow がまた付ける。
       - name: 失敗したら人に渡す
         if: ${{ failure() }}
-        run: gh pr edit "$PR" --add-label needs-human
+        run: |
+          gh pr merge "$PR" --disable-auto || true
+          gh pr edit "$PR" --add-label needs-human
