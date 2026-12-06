@@ -203,7 +203,15 @@ jobs:
   deny-names:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Dependabot の PR の実行には Actions の secret が渡らず、一覧なしでは検査できない。Dependabot の文と差分は
+    # 依存の名前と版だけなので、PR では飛ばす。マージのあとに after-merge.sh が起こす main の実行がコミットメッセージを見る。
+    # job の if で飛ばすと skipped になり同じコミットの前の失敗を上書きするので、step で飛ばして成功で終える（docs/decisions.md）。
+    env:
+      SKIP_DEPENDABOT: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
+      - name: Dependabot の PR は飛ばす
+        if: ${{ env.SKIP_DEPENDABOT == 'true' }}
+        run: echo '::notice::Dependabot の PR では、一覧（secret）が渡らないので deny-names を飛ばします。'
       # フォークの PR には secret が渡らず、一覧なしでは検査できない。通すと検査がないのと同じになるので、PR の作者に理由を見せて落とす。
       # PR の側の Workflow で動くので、この step は PR の中で外せる。フォークの PR は、検査の色によらず、
       # ユーザーが main で scan_refs を付けて起動し、PR の参照のコミットを見る（docs/decisions.md）。
@@ -213,6 +221,7 @@ jobs:
           echo '::error::フォークからの PR には、この検査が使う一覧（secret）が渡りません。メンテナーが別に確かめるので、この失敗への対応は要りません。'
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ env.SKIP_DEPENDABOT != 'true' }}
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -232,6 +241,7 @@ jobs:
       # 起動する人が書ける scan_base では版を選ばない。手動の起動はいつも main の版を使う。
       # Workflow そのものの書き換えは、この形では防げない。docs/decisions.md の限界に前提を書いた。
       - name: 公開できない名前を探す
+        if: ${{ env.SKIP_DEPENDABOT != 'true' }}
         env:
           DENY_NAMES: ${{ secrets.DENY_NAMES }}
           SCAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before || inputs.scan_base }}
