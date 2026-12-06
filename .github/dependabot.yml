@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # minor と patch は1つの PR にまとめる。依存ごとの PR は package-lock.json で互いにぶつかり、1件をマージするたびに残りの作り直しが要る。
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  # Workflow は書き込みの権限を持つので、自動マージの対象にしない（dependabot-auto-merge.yml）。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
