@@ -110,7 +110,7 @@ jobs:
           fi
 
       # prompt には番号だけを入れる。Issue の本文は Claude がユーザーの依頼として読み、作者は pick で確かめてある。
-      - uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1
+      - uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1
         id: claude
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

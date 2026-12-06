@@ -44,7 +44,7 @@ jobs:
         run: gh api --paginate "repos/{owner}/{repo}/issues/$PR/comments" | bash .github/scripts/review-comments.sh --with-answers >previous-reviews.json
 
       # job の時間切れは取り消しの扱いで review-gate が飛ぶので、step の時間切れで失敗にする。
-      - uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1
+      - uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1
         id: claude
         timeout-minutes: 12
         with:
