@@ -2,6 +2,22 @@
 
 あとの作業に影響する技術と設計の判断を、新しいものを上にして書く。理由と、採らなかった案も残す。結論を改めるときは、元の項目を消さずに、改めた日付と理由を足す。
 
+## 2026-12-06 Dependabot を入れ、npm の minor と patch の更新だけを自動でマージする
+
+- 決めたこと（2026-12-06 のユーザーの依頼）：
+  - `.github/dependabot.yml` で、npm と github-actions の更新を毎週月曜に受ける。npm の minor と patch は1つの PR にまとめる。
+  - `.github/workflows/dependabot-auto-merge.yml` が、Dependabot の npm の PR のうち、minor か patch で、元の版が 0.x でないものに `gh pr merge --auto --squash` を付ける。マージは `ci.yml` の必須の検査が通るのを GitHub が待つ。AI の利用枠は使わない。
+  - major、0.x の依存、github-actions の更新は、自動でマージしない。人が見る。
+  - まとめた PR では、`updated-dependencies-json` のすべての依存で、minor か patch か、元の版が 0.x でないかを見る。`previous-version` と `update-type` は1件分しか表さない。
+  - job は npm の更新のブランチ（`dependabot/npm_and_yarn/`）だけで動かす。github-actions の更新の PR では、更新した Action が書き込みの権限で動くので、何も実行しない。
+  - マージを待ちきれずに後始末が失敗したら、自動マージを外して `needs-human` を付ける。外さないと、後で検査をやり直して通ったときに `main` の `ci.yml` を起こさないままマージされる。
+  - マージのあとは `after-merge.sh` で `main` の `ci.yml` を起こす。`review.yml` の `after-merge` と同じく、GITHUB_TOKEN のマージは push の実行を作らない。
+- 経緯：`.github/risk-allowlist.txt` は、依存は夜にユーザーが見るので `go:merge` の許可に入れない、としていた。ユーザーは、互換を壊さない Dependabot の更新を、人の確認なしで入れることにした。`go:merge` と `risk-gate` は Claude の PR のためのものなので変えない。
+- 前提：`ci.yml` の `deny-names` は secret の `DENY_NAMES` を読む。Dependabot の PR の実行には Actions の secret が渡らず、Dependabot の secret が渡る。同じ一覧を Dependabot の secret にも置かないと、`deny-names` が落ちて自動マージは進まない。
+- 採らなかった案：
+  - 依存ごとの PR。1件をマージするたびに残りの `package-lock.json` がぶつかる。
+  - Devin や Claude に Dependabot の PR を見させてマージする。AI の利用枠を使う。
+
 ## 2026-12-01 期間の規則を、ほかのアプリやリポジトリからの持ち込みの禁止に改める
 
 - 決めたこと（2026-12-01 のユーザーの判断）：
