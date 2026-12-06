@@ -2,6 +2,18 @@
 
 あとの作業に影響する技術と設計の判断を、新しいものを上にして書く。理由と、採らなかった案も残す。結論を改めるときは、元の項目を消さずに、改めた日付と理由を足す。
 
+## 2026-12-06 Dependabot の PR では deny-names を飛ばす
+
+- 決めたこと（2026-12-06 のユーザーの判断）：
+  - `ci.yml` の `deny-names` は、作者が `dependabot[bot]` で head がこのリポジトリのブランチの PR では、一覧を読まずに成功で終える。
+  - job の `if` ではなく step の `if` で飛ばす。job を飛ばすと `skipped` になり、同じコミットの前の失敗を上書きする。
+- 経緯：Dependabot の PR の実行には Actions の secret が渡らず、`deny-names` が落ちて自動マージが進まない。今の `DENY_NAMES` の値は GitHub から読み出せず、Dependabot の secret に同じ値を置けない。
+- 判断：
+  - Dependabot が書くのは依存の名前、版、リリースノートだけで、一覧の名前が入る見込みは低い。
+  - マージのあとの `main` の実行（人のマージの push と、`after-merge.sh` が起こす `workflow_dispatch`）では、一覧で追跡しているファイルと、`SCAN_BASE` から先のコミットメッセージを見る。漏れても `main` で見つかる。
+  - 人が Dependabot のブランチに push した場合も、PR の作者は `dependabot[bot]` のままなので飛ばす。書き込みの権限を持つ人に限られ、`main` の実行が見る。
+- 採らなかった案：一覧を作り直し、Actions と Dependabot の両方の secret に置く。ユーザーは飛ばすほうを選んだ。
+
 ## 2026-12-06 Dependabot を入れ、npm の minor と patch の更新だけを自動でマージする
 
 - 決めたこと（2026-12-06 のユーザーの依頼）：
