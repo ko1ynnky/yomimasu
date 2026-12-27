@@ -36,11 +36,15 @@ const startButton = (page: Page) => page.getByRole('button', { name: '読み始�
 
 // 主の操作と「戻る」が同じ行にあり、「戻る」が 76px で、主の操作の側から 12px 空けて右端に並ぶ。
 async function expectBackBeside(row: Locator, before: Locator, back: Locator) {
-  const [rowBox, beforeBox, backBox] = [await row.boundingBox(), await before.boundingBox(), await back.boundingBox()];
-  expect(backBox!.y).toBe(beforeBox!.y);
-  expect(backBox!.width).toBe(76);
-  expect(Math.round(backBox!.x - (beforeBox!.x + beforeBox!.width))).toBe(12);
-  expect(Math.round(backBox!.x + backBox!.width)).toBe(Math.round(rowBox!.x + rowBox!.width));
+  // フェードイン中は行全体が上下に動くので、3つの位置を同じフレームで測る。
+  const [rowBox, beforeBox, backBox] = await row.evaluate(
+    (line, { action, link }) => [line, action, link].map((el) => el.getBoundingClientRect().toJSON()),
+    { action: await before.elementHandle(), link: await back.elementHandle() },
+  );
+  expect(backBox.y).toBe(beforeBox.y);
+  expect(backBox.width).toBe(76);
+  expect(Math.round(backBox.x - beforeBox.right)).toBe(12);
+  expect(Math.round(backBox.right)).toBe(Math.round(rowBox.right));
 }
 
 // 打ち込みは 370ms で終わり、入口へ移るときは実行の行ごと消えるので、待って見るのではなく、実行の行に出た文字をすべて記録する（e2e/record.spec.ts と同じ）。
